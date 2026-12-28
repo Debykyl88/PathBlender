@@ -87,6 +87,15 @@ describe('PathPlanner waypoint meditation', () => {
 });
 
 describe('Choreo waypoint meditation', () => {
+  it('keeps closely spaced Choreo sample times distinct on export', () => {
+    const traj = parseTraj(read('traj/v3_swerve.traj'), 'v3.traj');
+    const times = traj.samples.map((s) => s.t);
+    const json = exportTraj(traj);
+    const exported = JSON.parse(json).trajectory.samples as { t: number }[];
+    expect(exported.map((s) => s.t)).toEqual(times);
+    expect(parseTraj(json, 'back.traj').samples.map((s) => s.t)).toEqual(times);
+  });
+
   it('remaps geometry, keeps timing, and warns', () => {
     const traj = parseTraj(read('traj/v3_swerve.traj'), 'v3.traj');
     const times = traj.samples.map((s) => s.t);
@@ -111,7 +120,7 @@ describe('Choreo waypoint meditation', () => {
     const e = back.editable as { waypoints: { x: number; y: number }[] };
     expect(e.waypoints[1]!.x).toBeCloseTo(5.5, 6);
     expect(e.waypoints[1]!.y).toBeCloseTo(0.5, 6);
-    expect(back.samples.length).toBe(moved.samples.length);
+    expect(back.samples.map((s) => s.t)).toEqual(moved.samples.map((s) => s.t));
   });
 });
 

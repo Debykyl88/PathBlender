@@ -125,7 +125,8 @@ export function exportTraj(traj: Trajectory): string {
       const ay = prev ? (s.vy - prev.vy) / dt : 0;
       const alpha = prev ? (s.omega - prev.omega) / dt : 0;
       return {
-        t: round(s.t, 4),
+        // Rounding can collapse closely spaced Choreo samples onto the same timestamp.
+        t: s.t,
         x: round(s.x, 4),
         y: round(s.y, 4),
         heading: round(s.heading, 4),
